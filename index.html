@@ -1,0 +1,1236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CASE FILE #847 - Hania</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Source+Serif+4:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f9f7f4;
+      --cream: #f4f0e8;
+      --paper: #fffef9;
+      --maroon: #8b2942;
+      --maroon-dark: #5c1a2b;
+      --gold: #c4a55a;
+      --gold-light: #e0cfa4;
+      --red-stamp: #c41e3a;
+      --text: #2a2420;
+      --muted: #6a615a;
+      --border: #d4cfc4;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Source Serif 4', Georgia, serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Background with paper texture */
+    .bg-layer {
+      position: fixed;
+      inset: 0;
+      background: 
+        radial-gradient(ellipse at 0% 100%, rgba(139, 41, 66, 0.03) 0%, transparent 50%),
+        radial-gradient(ellipse at 100% 0%, rgba(196, 165, 90, 0.04) 0%, transparent 50%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .paper-texture {
+      position: fixed;
+      inset: 0;
+      opacity: 0.02;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%' height='100%' filter='url(%23noise)'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Floating stamps */
+    .floating-stamp {
+      position: fixed;
+      pointer-events: none;
+      z-index: 50;
+      opacity: 0;
+      animation: stampDrift 12s linear forwards;
+    }
+
+    .stamp-box {
+      padding: 8px 16px;
+      border: 3px solid var(--red-stamp);
+      border-radius: 4px;
+      font-family: 'Courier Prime', monospace;
+      font-weight: 700;
+      color: var(--red-stamp);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      transform: rotate(var(--rot, -5deg));
+      background: rgba(255,255,255,0.8);
+    }
+
+    @keyframes stampDrift {
+      0% { opacity: 0; transform: translateY(-30px) rotate(var(--rot, -5deg)); }
+      10% { opacity: 0.2; }
+      90% { opacity: 0.15; }
+      100% { opacity: 0; transform: translateY(100vh) rotate(calc(var(--rot, -5deg) + 90deg)); }
+    }
+
+    /* Preloader */
+    .preloader {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      transition: opacity 0.5s ease;
+    }
+
+    .preloader.hide { opacity: 0; pointer-events: none; }
+
+    .file-icon {
+      width: 80px;
+      height: 100px;
+      background: var(--maroon);
+      border-radius: 4px;
+      position: relative;
+      animation: fileBounce 1s ease-in-out infinite;
+    }
+
+    .file-icon::before {
+      content: 'TOP SECRET';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-family: 'Courier Prime', monospace;
+      font-size: 0.6rem;
+      color: var(--gold);
+      white-space: nowrap;
+    }
+
+    .file-icon::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 25px;
+      height: 25px;
+      background: var(--bg);
+      clip-path: polygon(100% 0, 100% 100%, 0 100%);
+    }
+
+    @keyframes fileBounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .preloader-text {
+      font-family: 'Courier Prime', monospace;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 24px;
+      letter-spacing: 0.1em;
+    }
+
+    /* Envelope */
+    .envelope-screen {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 500;
+      background: var(--bg);
+      transition: all 0.8s ease;
+    }
+
+    .envelope-screen.open { opacity: 0; transform: scale(1.05); pointer-events: none; }
+
+    .envelope {
+      position: relative;
+      width: 420px;
+      height: 300px;
+      cursor: pointer;
+      perspective: 1500px;
+    }
+
+    .env-back {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(160deg, var(--maroon), var(--maroon-dark));
+      border-radius: 6px;
+      box-shadow: 0 30px 70px rgba(139, 41, 66, 0.35);
+    }
+
+    .env-label {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      z-index: 5;
+    }
+
+    .env-label p {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.4rem;
+      color: var(--gold-light);
+      letter-spacing: 0.15em;
+    }
+
+    .env-label span {
+      font-family: 'Courier Prime', monospace;
+      font-size: 0.75rem;
+      color: rgba(255,255,255,0.5);
+      letter-spacing: 0.2em;
+      display: block;
+      margin-top: 8px;
+    }
+
+    .env-letter {
+      position: absolute;
+      top: 25px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 360px;
+      height: 240px;
+      background: var(--paper);
+      border-radius: 4px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+      transition: transform 0.9s cubic-bezier(0.4, 0, 0.2, 1) 0.2s;
+      z-index: 2;
+    }
+
+    .envelope.open .env-letter {
+      transform: translateX(-50%) translateY(-320px) scale(1.02);
+    }
+
+    .env-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 160px;
+      background: linear-gradient(180deg, var(--maroon-dark), var(--maroon));
+      clip-path: polygon(0 0, 50% 100%, 100% 0);
+      transform-origin: top center;
+      transition: transform 0.9s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 10;
+    }
+
+    .envelope.open .env-flap { transform: rotateX(180deg); }
+
+    .env-seal {
+      position: absolute;
+      top: 105px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 90px;
+      height: 90px;
+      background: radial-gradient(circle at 30% 30%, var(--gold-light), var(--gold), #8a6d2a);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 25px rgba(196, 165, 90, 0.5);
+      z-index: 20;
+      transition: transform 0.3s ease;
+    }
+
+    .envelope:hover .env-seal { transform: translateX(-50%) scale(1.1); }
+
+    .env-seal span {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.5rem;
+      color: var(--maroon-dark);
+    }
+
+    .click-hint {
+      margin-top: 35px;
+      text-align: center;
+    }
+
+    .click-hint p {
+      font-family: 'Courier Prime', monospace;
+      font-size: 0.85rem;
+      color: var(--maroon);
+      letter-spacing: 0.2em;
+      animation: hintPulse 2s ease-in-out infinite;
+    }
+
+    .click-hint span {
+      font-size: 0.7rem;
+      color: var(--muted);
+      display: block;
+      margin-top: 6px;
+    }
+
+    @keyframes hintPulse {
+      0%, 100% { opacity: 0.5; }
+      50% { opacity: 1; }
+    }
+
+    /* Main Content */
+    .content {
+      position: relative;
+      z-index: 2;
+      opacity: 0;
+      transition: opacity 0.6s ease 0.3s;
+    }
+
+    .content.visible { opacity: 1; }
+
+    .section {
+      padding: 4rem 1.5rem;
+      max-width: 850px;
+      margin: 0 auto;
+    }
+
+    /* Case File Document */
+    .case-file {
+      background: var(--paper);
+      position: relative;
+      padding: 2.5rem;
+      box-shadow: 
+        0 2px 4px rgba(0,0,0,0.02),
+        0 8px 16px rgba(0,0,0,0.04),
+        0 30px 60px rgba(0,0,0,0.06);
+    }
+
+    .case-file::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 6px;
+      background: linear-gradient(90deg, var(--maroon), var(--gold), var(--maroon));
+    }
+
+    /* Header */
+    .file-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 1.5rem;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .file-number {
+      font-family: 'Courier Prime', monospace;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .file-number strong {
+      display: block;
+      font-size: 1.3rem;
+      color: var(--maroon);
+      margin-top: 4px;
+    }
+
+    .classified-stamp {
+      padding: 8px 20px;
+      border: 3px solid var(--red-stamp);
+      font-family: 'Courier Prime', monospace;
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: var(--red-stamp);
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      transform: rotate(-3deg);
+    }
+
+    .case-title {
+      text-align: center;
+      margin: 2rem 0;
+    }
+
+    .case-title h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.6rem, 4vw, 2.2rem);
+      color: var(--maroon);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .case-title p {
+      font-family: 'Courier Prime', monospace;
+      font-size: 0.75rem;
+      color: var(--muted);
+      letter-spacing: 0.2em;
+      margin-top: 8px;
+    }
+
+    /* Accused Info */
+    .accused-box {
+      background: var(--cream);
+      border-left: 5px solid var(--maroon);
+      padding: 1.5rem;
+      margin: 2rem 0;
+    }
+
+    .accused-box h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 0.9rem;
+      color: var(--muted);
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+    }
+
+    .accused-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem;
+      color: var(--maroon);
+      font-weight: 600;
+    }
+
+    .accused-alias {
+      font-style: italic;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* Crime Section */
+    .crime-section {
+      margin: 2.5rem 0;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 1.5rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-title h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.1rem;
+      color: var(--text);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    .section-num {
+      width: 28px;
+      height: 28px;
+      background: var(--maroon);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Courier Prime', monospace;
+      font-size: 0.85rem;
+    }
+
+    /* Crime List */
+    .crime-list {
+      list-style: none;
+    }
+
+    .crime-item {
+      display: flex;
+      gap: 1rem;
+      padding: 1rem 0;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .crime-item:last-child { border-bottom: none; }
+
+    .crime-num {
+      font-family: 'Courier Prime', monospace;
+      font-weight: 700;
+      color: var(--maroon);
+      min-width: 25px;
+    }
+
+    .crime-text {
+      line-height: 1.6;
+    }
+
+    .crime-text strong {
+      color: var(--maroon);
+    }
+
+    .crime-text em {
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    .urdu-text {
+      display: block;
+      margin-top: 4px;
+      color: var(--muted);
+      font-style: italic;
+      font-size: 0.95rem;
+    }
+
+    /* Evidence Box */
+    .evidence-box {
+      background: linear-gradient(135deg, rgba(196, 165, 90, 0.1), rgba(139, 41, 66, 0.05));
+      border: 2px dashed var(--gold);
+      padding: 1.5rem;
+      margin: 2rem 0;
+    }
+
+    .evidence-box h4 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1rem;
+      color: var(--maroon);
+      margin-bottom: 1rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    .evidence-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0.6rem 0;
+      font-size: 0.95rem;
+    }
+
+    .evidence-item span:first-child {
+      font-size: 1.2rem;
+    }
+
+    /* Verdict Section */
+    .verdict-section {
+      background: var(--maroon);
+      color: #fff;
+      padding: 2rem;
+      margin: 2.5rem 0;
+      text-align: center;
+    }
+
+    .verdict-section h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.3rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+    }
+
+    .verdict-text {
+      font-size: 1.1rem;
+      line-height: 1.7;
+      max-width: 500px;
+      margin: 0 auto;
+    }
+
+    .verdict-urdu {
+      margin-top: 1rem;
+      font-style: italic;
+      opacity: 0.9;
+    }
+
+    /* Stats Grid */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 1rem;
+      margin: 2rem 0;
+    }
+
+    .stat-card {
+      background: var(--cream);
+      padding: 1.25rem;
+      text-align: center;
+      border: 1px solid var(--border);
+    }
+
+    .stat-card p:first-child {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem;
+      color: var(--maroon);
+      font-weight: 600;
+    }
+
+    .stat-card p:last-child {
+      font-family: 'Courier Prime', monospace;
+      font-size: 0.7rem;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-top: 6px;
+    }
+
+    /* Signature Section */
+    .signature-area {
+      margin-top: 3rem;
+      padding-top: 2rem;
+      border-top: 2px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 2rem;
+    }
+
+    .signature-block {
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .signature-block p {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .signature-line {
+      height: 1px;
+      background: var(--text);
+      margin-bottom: 8px;
+    }
+
+    .signature-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.3rem;
+      color: var(--maroon);
+      font-style: italic;
+    }
+
+    .signature-title {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* Action Section */
+    .action-section {
+      background: var(--cream);
+      padding: 3rem 2rem;
+      text-align: center;
+      margin-top: 2rem;
+    }
+
+    .action-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.4rem;
+      color: var(--maroon);
+      margin-bottom: 0.5rem;
+    }
+
+    .action-subtitle {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 2rem;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      justify-content: center;
+      position: relative;
+      min-height: 70px;
+    }
+
+    .btn-accept {
+      padding: 1rem 2.5rem;
+      background: var(--maroon);
+      color: #fff;
+      border: none;
+      font-family: 'Playfair Display', serif;
+      font-size: 1rem;
+      letter-spacing: 0.1em;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      z-index: 10;
+    }
+
+    .btn-accept:hover {
+      background: var(--maroon-dark);
+      transform: scale(1.03);
+    }
+
+    .btn-reject {
+      padding: 1rem 2.5rem;
+      background: transparent;
+      color: var(--maroon);
+      border: 2px solid var(--maroon);
+      font-family: 'Playfair Display', serif;
+      font-size: 1rem;
+      letter-spacing: 0.1em;
+      cursor: pointer;
+      position: absolute;
+      transition: all 0.15s ease;
+    }
+
+    .btn-reject:hover {
+      background: var(--maroon);
+      color: #fff;
+    }
+
+    .escape-note {
+      margin-top: 1.5rem;
+      font-family: 'Courier Prime', monospace;
+      font-size: 0.8rem;
+      color: var(--maroon);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .escape-note.show { opacity: 1; }
+
+    /* Success Overlay */
+    .success-screen {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.6s ease;
+    }
+
+    .success-screen.active { opacity: 1; pointer-events: all; }
+
+    .success-content {
+      text-align: center;
+      padding: 2rem;
+      max-width: 480px;
+    }
+
+    .success-icon {
+      width: 120px;
+      height: 120px;
+      border: 4px solid var(--maroon);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 2rem;
+      background: var(--paper);
+      animation: popIn 0.5s ease;
+    }
+
+    .success-icon span { font-size: 3.5rem; }
+
+    @keyframes popIn {
+      0% { transform: scale(0); }
+      60% { transform: scale(1.1); }
+      100% { transform: scale(1); }
+    }
+
+    .success-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem;
+      color: var(--maroon);
+      margin-bottom: 1rem;
+    }
+
+    .success-text {
+      color: var(--muted);
+      line-height: 1.7;
+      margin-bottom: 1.5rem;
+    }
+
+    .success-urdu {
+      font-style: italic;
+      color: var(--maroon);
+      margin-bottom: 2rem;
+    }
+
+    .cert-card {
+      background: var(--paper);
+      padding: 1.5rem;
+      border: 2px solid var(--gold);
+      margin-top: 1.5rem;
+    }
+
+    .cert-title {
+      font-family: 'Courier Prime', monospace;
+      font-size: 0.8rem;
+      color: var(--muted);
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+    }
+
+    .cert-names {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem;
+      color: var(--maroon);
+      margin: 0.75rem 0;
+      font-style: italic;
+    }
+
+    .cert-valid {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .final-remark {
+      margin-top: 2rem;
+      font-size: 0.85rem;
+      color: var(--maroon);
+      font-style: italic;
+    }
+
+    /* Confetti */
+    .confetti {
+      position: absolute;
+      font-size: 1.5rem;
+      animation: fall 4s ease-out forwards;
+      pointer-events: none;
+    }
+
+    @keyframes fall {
+      0% { transform: translateY(-80px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+    }
+
+    /* Reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(25px);
+      transition: all 0.7s ease;
+    }
+
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* Responsive */
+    @media (max-width: 640px) {
+      .envelope { width: 340px; height: 240px; }
+      .env-letter { width: 290px; height: 180px; }
+      .env-seal { width: 75px; height: 75px; top: 85px; }
+      .env-seal span { font-size: 2rem; }
+      .case-file { padding: 1.5rem; }
+      .file-header { flex-direction: column; align-items: flex-start; }
+      .signature-area { flex-direction: column; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="bg-layer"></div>
+  <div class="paper-texture"></div>
+  <div id="stamps"></div>
+
+  <!-- Preloader -->
+  <div id="preloader" class="preloader">
+    <div class="file-icon"></div>
+    <p class="preloader-text">CASE FILE LOADING...</p>
+  </div>
+
+  <!-- Envelope Screen -->
+  <div id="envelopeScreen" class="envelope-screen">
+    <div id="envelope" class="envelope" role="button" tabindex="0">
+      <div class="env-letter"></div>
+      <div class="env-back"></div>
+      <div class="env-label">
+        <p>CONFIDENTIAL</p>
+        <span>PROPERTY OF FRIENDSHIP COURT</span>
+      </div>
+      <div class="env-flap"></div>
+      <div class="env-seal"><span>:|</span></div>
+    </div>
+    <div class="click-hint">
+      <p>CLICK TO OPEN CASE FILE</p>
+      <span>Kholo, koi chupa nahi hai... mostly</span>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main id="content" class="content">
+
+    <section class="section">
+      <div class="reveal case-file">
+
+        <!-- Header -->
+        <div class="file-header">
+          <div class="file-number">
+            CASE NUMBER
+            <strong>#847-2025 -2026</strong>
+          </div>
+          <div class="classified-stamp">TOP SECRET</div>
+        </div>
+
+        <!-- Title -->
+        <div class="case-title">
+          <h1>Friendship Court of Justice</h1>
+          <p>Department of Unavoidable Relationships & Emotional Blackmail</p>
+        </div>
+
+        <!-- Accused Info -->
+        <div class="accused-box">
+          <h3>Accused / Mulzim</h3>
+          <p class="accused-name">HANIA</p>
+          <p class="accused-alias">Alias: "The Victim" (self-proclaimed)</p>
+        </div>
+
+        <!-- Crime Report -->
+        <div class="crime-section">
+          <div class="section-title">
+            <div class="section-num">1</div>
+            <h3>Charges / Ilzamaat</h3>
+          </div>
+          <ul class="crime-list">
+            <li class="crime-item">
+              <span class="crime-num">01.</span>
+              <div class="crime-text">
+                <strong>Being Taimoor's Best Friend Without Written Consent</strong>
+                <em>— A serious violation of the "Stay Away From Problematic People Act, 2025 -2026"</em>
+                <span class="urdu-text">Tumne socha bhi nahi ke kya karein, ab pakka pakka hum dost hain</span>
+              </div>
+            </li>
+            <li class="crime-item">
+              <span class="crime-num">02.</span>
+              <div class="crime-text">
+                <strong>Excessive Patience While Dealing With Nonsense</strong>
+                <em>— Criminal levels of tolerance for bad jokes and annoying behavior</em>
+                <span class="urdu-text">Itna patience? Suspicious hai, kuch to gadbad hai</span>
+              </div>
+            </li>
+            <li class="crime-item">
+              <span class="crime-num">03.</span>
+              <div class="crime-text">
+                <strong>Listening to 3+ Hour Venting Sessions</strong>
+                <em>— Without filing a formal complaint to HR</em>
+                <span class="urdu-text">behen, tumne mujhe itna sunaya ke mujhe sharam aani chahiye... but nahi aayi</span>
+              </div>
+            </li>
+            <li class="crime-item">
+              <span class="crime-num">04.</span>
+              <div class="crime-text">
+                <strong>Knowing Too Many Secrets</strong>
+                <em>— Classified information that could destroy Taimoor's reputation</em>
+                <span class="urdu-text">Agar tumne kisi ko bataya to... to kya karoge? Main already badnaam hoon</span>
+              </div>
+            </li>
+            <!-- <li class="crime-item">
+              <span class="crime-num">05.</span>
+              <div class="crime-text">
+                <strong>Accepting Food Without Paying Emotional Tax</strong>
+                <em>— Multiple incidents of "yeh le lo" without proper gratitude rituals</em>
+                <span class="urdu-text">Khana to mila, lekin thank you? Kabhi suna hai? (just kidding... mostly)</span>
+              </div>
+            </li> -->
+            <li class="crime-item">
+              <span class="crime-num">06.</span>
+              <div class="crime-text">
+                <strong>General Awesomeness Without Permit</strong>
+                <em>— Being a good friend without government approval</em>
+                <span class="urdu-text">Tum itni achi kaise ho? License hai kya?</span>
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Evidence -->
+        <div class="evidence-box">
+          <h4>Supporting Evidence / Saboot</h4>
+          <div class="evidence-item">
+            <span>1.</span>
+            <span>847+ screenshots of random talks sent at 3 AM</span>
+          </div>
+          <div class="evidence-item">
+            <span>2.</span>
+            <span>Voice notes that could be used for blackmail (not really... maybe)</span>
+          </div>
+          <div class="evidence-item">
+            <span>3.</span>
+            <span>Multiple "are you okay?" texts after minor inconveniences</span>
+          </div>
+          <div class="evidence-item">
+            <span>4.</span>
+            <span>Witness testimony: Taimoor (highly unreliable source)</span>
+          </div>
+        </div>
+
+        <!-- Additional Charges -->
+        <div class="crime-section">
+          <div class="section-title">
+            <div class="section-num">2</div>
+            <h3>Terms of Friendship / Dosti ke Shartein</h3>
+          </div>
+          <ul class="crime-list">
+            <li class="crime-item">
+              <span class="crime-num">A.</span>
+              <div class="crime-text">
+                <strong>Food Sharing is Mandatory</strong>
+                <span class="urdu-text">Tumhara khana = mera khana. Yeh law hai, argue nahi.</span>
+              </div>
+            </li>
+            <li class="crime-item">
+              <span class="crime-num">B.</span>
+              <div class="crime-text">
+                <strong>Response Time: Maximum 5 Minutes</strong>
+                <span class="urdu-text">Late reply? "I see how it is" mode activated. 3-5 business hours ka emotional atyachar.</span>
+              </div>
+            </li>
+            <li class="crime-item">
+              <span class="crime-num">C.</span>
+              <div class="crime-text">
+                <strong>Roasting Rights: Non-Negotiable</strong>
+                <span class="urdu-text">Main roast karunga, tum hansey ge. Tum roast karo = "ITNI jurat beta?"</span>
+              </div>
+            </li>
+            <li class="crime-item">
+              <span class="crime-num">D.</span>
+              <div class="crime-text">
+                <strong>Daily Compliment Quota: 3 Minimum</strong>
+                <span class="urdu-text">Compliments zaruri hain. "Aaj tumne khaana kha liya?" doesn't count.</span>
+              </div>
+            </li>
+            <li class="crime-item">
+              <span class="crime-num">E.</span>
+              <div class="crime-text">
+                <strong>Plan Cancellation Fee Applies</strong>
+                <span class="urdu-text">Tum cancel = 1 meal + apology + dramatic forgiveness. Main cancel = "something came up" (zero penalty).</span>
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-row">
+          <div class="stat-card">
+            <p>847</p>
+            <p>Times Annoyed</p>
+          </div>
+          <div class="stat-card">
+            <p>∞</p>
+            <p>Patience Required</p>
+          </div>
+          <div class="stat-card">
+            <p>0</p>
+            <p>Escape Routes</p>
+          </div>
+          <div class="stat-card">
+            <p>100%</p>
+            <p>Regret Rate</p>
+          </div>
+        </div>
+
+        <!-- Verdict -->
+        <div class="verdict-section">
+          <h3>Final Verdict / Faisla</h3>
+          <p class="verdict-text">
+            The Court hereby declares Hania GUILTY of being Taimoor's best friend. 
+            Sentence: Lifetime friendship with no possibility of parole.
+          </p>
+          <p class="verdict-urdu">
+            Ab koi bahaana nahi chalega. Pakka pakka dosti, signed & sealed. 
+            Appeal? Cancelled. Bail? Impossible. Mazaaq? Nahi, serious hai.
+          </p>
+        </div>
+
+        <!-- Signatures -->
+        <div class="signature-area">
+          <div class="signature-block">
+            <p>JUDGE / FAISLA KARNE WALA:</p>
+            <div class="signature-line"></div>
+            <p class="signature-name">Taimoor</p>
+            <p class="signature-title">Chief Justice of Friendship Court</p>
+            <p class="signature-title" style="font-size: 0.65rem; margin-top: 6px;">(Self-Appointed, Very Official)</p>
+          </div>
+          <div class="signature-block">
+            <p>ACCUSED / JO PHANSI:</p>
+            <div class="signature-line"></div>
+            <p class="signature-name">Hania</p>
+            <p class="signature-title">Best Friend (Unwillingly)</p>
+            <p class="signature-title" style="font-size: 0.65rem; margin-top: 6px;">(Signature Optional - You're Trapped Either Way)</p>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Action -->
+    <section class="action-section">
+      <h2 class="action-title">Accept Your Fate / Qubool Karo</h2>
+      <p class="action-subtitle">Choice is yours... actually no, it's not. But pretend it is.</p>
+      
+      <div class="btn-group" id="btnGroup">
+        <button class="btn-accept" id="acceptBtn">Theek Hai, Maan Gyi</button>
+        <button class="btn-reject" id="rejectBtn">Kabhi Nahi</button>
+      </div>
+      
+      <p class="escape-note" id="escapeNote">Bhaagne ki koshish: <span id="count">0</span>/5</p>
+    </section>
+
+  </main>
+
+  <!-- Success Screen -->
+  <div id="successScreen" class="success-screen">
+    <div id="confettiBox"></div>
+    <div class="success-content">
+      <div class="success-icon"><span>:D</span></div>
+      <h2 class="success-title">CASE CLOSED</h2>
+      <p class="success-text">
+        Congratulations! Your sentence has been confirmed. 
+        No appeals, no bail, no escape. You are officially stuck.
+      </p>
+      <p class="success-urdu">
+        Badhaai ho! Ab tum meri best friend ho, official. 
+        Koi bahaana nahi chalega, mazaak nahi - serious hai.
+      </p>
+      
+      <div class="cert-card">
+        <p class="cert-title">Friendship Certificate</p>
+        <p class="cert-names">Hania & Taimoor</p>
+        <p class="cert-valid">Valid: Forever | Refund Policy: None | Complaint Box: Doesn't Exist</p>
+      </div>
+      
+      <p class="final-remark">P.S. Screenshot le liya hai, evidence hai. :)</p>
+    </div>
+  </div>
+
+  <script>
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // Preloader
+    setTimeout(() => {
+      document.getElementById('preloader').classList.add('hide');
+    }, 2000);
+
+    // Floating stamps
+    function createStamps() {
+      if (prefersReducedMotion) return;
+      const container = document.getElementById('stamps');
+      const texts = ['GUILTY', 'NO BAIL', 'TRAPPED', 'SEALED', 'APPROVED', 'NO ESCAPE'];
+      
+      setInterval(() => {
+        if (document.hidden) return;
+        
+        const stamp = document.createElement('div');
+        stamp.className = 'floating-stamp';
+        const box = document.createElement('div');
+        box.className = 'stamp-box';
+        box.textContent = texts[Math.floor(Math.random() * texts.length)];
+        stamp.appendChild(box);
+        
+        stamp.style.left = Math.random() * 100 + '%';
+        stamp.style.setProperty('--rot', (Math.random() * 30 - 15) + 'deg');
+        stamp.style.animationDuration = (12 + Math.random() * 6) + 's';
+        
+        container.appendChild(stamp);
+        setTimeout(() => stamp.remove(), 18000);
+      }, 3000);
+    }
+
+    // Envelope
+    function initEnvelope() {
+      const env = document.getElementById('envelope');
+      const screen = document.getElementById('envelopeScreen');
+      const content = document.getElementById('content');
+
+      function open() {
+        env.classList.add('open');
+        setTimeout(() => {
+          screen.classList.add('open');
+          content.classList.add('visible');
+          initReveal();
+        }, 1000);
+      }
+
+      env.addEventListener('click', open);
+      env.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); }
+      });
+    }
+
+    // Reveal
+    function initReveal() {
+      const items = document.querySelectorAll('.reveal');
+      const obs = new IntersectionObserver((entries) => {
+        entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+      }, { threshold: 0.1 });
+      items.forEach(el => obs.observe(el));
+    }
+
+    // Escape button
+    let attempts = 0;
+    function initEscape() {
+      const btn = document.getElementById('rejectBtn');
+      const note = document.getElementById('escapeNote');
+      const countEl = document.getElementById('count');
+
+      function run() {
+        attempts++;
+        note.classList.add('show');
+        countEl.textContent = attempts;
+
+        const group = document.getElementById('btnGroup');
+        const rect = group.getBoundingClientRect();
+        const maxX = Math.min(rect.width - btn.offsetWidth - 20, 300);
+        const maxY = 50;
+
+        btn.style.left = (Math.random() * maxX) + 'px';
+        btn.style.top = (Math.random() * maxY - 25) + 'px';
+        btn.style.transform = `rotate(${Math.random() * 15 - 7}deg)`;
+
+        if (attempts >= 5) {
+          btn.textContent = 'Okay Fine :(';
+          btn.onclick = acceptFate;
+          btn.onmouseenter = null;
+          btn.style.background = 'var(--maroon)';
+          btn.style.color = '#fff';
+        }
+      }
+
+      btn.onmouseenter = run;
+      btn.ontouchstart = run;
+    }
+
+    // Accept
+    function acceptFate() {
+      document.getElementById('successScreen').classList.add('active');
+      createConfetti();
+    }
+
+    document.getElementById('acceptBtn').onclick = acceptFate;
+
+    // Confetti
+    function createConfetti() {
+      if (prefersReducedMotion) return;
+      const box = document.getElementById('confettiBox');
+      const items = ['✅', '🎉', '💀', '🔒', '🎊', '😏', '✨', '🙃', '👀'];
+
+      for (let i = 0; i < 40; i++) {
+        setTimeout(() => {
+          const c = document.createElement('div');
+          c.className = 'confetti';
+          c.textContent = items[Math.floor(Math.random() * items.length)];
+          c.style.left = Math.random() * 100 + '%';
+          c.style.animationDelay = Math.random() * 0.5 + 's';
+          box.appendChild(c);
+          setTimeout(() => c.remove(), 4500);
+        }, i * 70);
+      }
+    }
+
+    // Init
+    document.addEventListener('DOMContentLoaded', () => {
+      createStamps();
+      initEnvelope();
+      initEscape();
+    });
+  </script>
+</body>
+</html>
